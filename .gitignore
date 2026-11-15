@@ -1,0 +1,21 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment secrets
+.env
+
+# VS Code
+.vscode/
+
+# Operating system
+Thumbs.db
+.DS_Store

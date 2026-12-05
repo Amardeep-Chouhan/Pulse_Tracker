@@ -1,4 +1,4 @@
-![PulseTrack — open-source website analytics](PulseTracker\frontend\public\pulsetrack-cover.png)
+![PulseTrack — open-source website analytics](frontend\public\pulsetrack-cover.png)
 
 # PulseTrack
 

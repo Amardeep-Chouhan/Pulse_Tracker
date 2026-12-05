@@ -1,0 +1,2 @@
+celery[redis]>=5.6,<6
+asyncpg>=0.30,<1

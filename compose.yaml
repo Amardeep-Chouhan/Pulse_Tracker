@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:18.7
+    container_name: pulsetrack-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PULSETRACK_POSTGRES_DB}
+      POSTGRES_USER: ${PULSETRACK_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${PULSETRACK_POSTGRES_PASSWORD}
+    ports:
+      - "${PULSETRACK_POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${PULSETRACK_POSTGRES_USER} -d ${PULSETRACK_POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8.10.3-alpine
+    container_name: pulsetrack-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${PULSETRACK_REDIS_PORT}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    environment:
+      PULSETRACK_REDIS_URL: redis://redis:6379/0
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: ${PULSETRACK_POSTGRES_DB}
+      PGUSER: ${PULSETRACK_POSTGRES_USER}
+      PGPASSWORD: ${PULSETRACK_POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:

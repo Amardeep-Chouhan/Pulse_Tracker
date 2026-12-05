@@ -1,0 +1,9 @@
+FROM python:3.14-slim
+
+WORKDIR /service
+COPY requirements-worker.txt .
+RUN python -m pip install --no-cache-dir -r requirements-worker.txt
+
+COPY app/export_worker.py app/export_worker.py
+
+CMD ["python", "-m", "celery", "-A", "app.export_worker:celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]

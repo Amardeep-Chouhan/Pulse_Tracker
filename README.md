@@ -1,5 +1,5 @@
-![PulseTrack — open-source website analytics](frontend\public\pulsetrack-cover.png)
 
+![PulseTrack — open-source website analytics](./frontend/public/pulsetrack-cover.png)
 # PulseTrack
 
 PulseTrack helps website owners see which pages attract visitors, where sessions end, and which actions people take next. Register a domain, verify ownership, and install a small JavaScript tracker. One dashboard can report on several websites while keeping each site's events and reports separate.

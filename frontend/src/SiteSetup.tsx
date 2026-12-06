@@ -25,7 +25,7 @@ export default function SiteSetup({
     [msg, N] = useState(""),
     [busy, B] = useState(false);
   const [origin, O] = useState(
-    import.meta.env.VITE_TRACKER_ORIGIN || "http://127.0.0.1:8000",
+    import.meta.env.VITE_TRACKER_ORIGIN || (import.meta.env.DEV ? "http://127.0.0.1:8000" : window.location.origin),
   );
   async function act(fn: () => Promise<void>) {
     B(true);

@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${PULSETRACK_POSTGRES_USER}
       POSTGRES_PASSWORD: ${PULSETRACK_POSTGRES_PASSWORD}
     ports:
-      - "${PULSETRACK_POSTGRES_PORT}:5432"
+      - "127.0.0.1:${PULSETRACK_POSTGRES_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:

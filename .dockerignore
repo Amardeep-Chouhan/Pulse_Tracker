@@ -1,0 +1,6 @@
+**
+!Dockerfile.worker
+!requirements-worker.txt
+!app/
+app/**
+!app/export_worker.py

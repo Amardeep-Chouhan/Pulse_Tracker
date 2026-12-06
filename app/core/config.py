@@ -1,3 +1,4 @@
+from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field, SecretStr
 
@@ -5,7 +6,7 @@ from pydantic import Field, SecretStr
 class Settings(BaseSettings):
     app_name: str = "PulseTrack API"
     app_version: str = "0.1.0"
-    environment: str = "development"
+    environment: Literal["development", "test", "production"]
     jwt_secret: SecretStr = Field(min_length=32)
 
     database_url: str

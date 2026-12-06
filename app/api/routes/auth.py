@@ -12,6 +12,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
+from app.api.budgets import auth_budget
 from app.api.dependencies import get_current_user
 from app.core.config import settings
 from app.db.session import get_db
@@ -145,7 +146,8 @@ def logout_response() -> Response:
 
 
 @router.post("/register", response_model=UserRead, status_code=201)
-async def register(payload: UserCreate, db: Database) -> UserRead:
+async def register(payload: UserCreate, db: Database, request: Request) -> UserRead:
+    await auth_budget(request, "register", payload.email)
     password_hash = await run_in_threadpool(
         password_hasher.hash,
         payload.password.get_secret_value(),
@@ -171,9 +173,11 @@ async def register(payload: UserCreate, db: Database) -> UserRead:
 @router.post("/login", response_model=TokenResponse)
 async def login(
     payload: UserLogin,
+    request: Request,
     response: Response,
     db: Database,
 ) -> TokenResponse:
+    await auth_budget(request, "login", payload.email)
     user = await db.scalar(select(User).where(User.email == payload.email))
     stored_hash = user.password_hash if user is not None else dummy_password_hash
 

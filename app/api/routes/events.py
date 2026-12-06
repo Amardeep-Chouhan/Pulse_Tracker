@@ -1,7 +1,8 @@
 from typing import Annotated
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from app.api.budgets import consume, peer
+from fastapi import Request, APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,10 +18,12 @@ router = APIRouter(prefix="/api/v1", tags=["Events"])
 @router.post("/collect")
 async def collect_event(
     payload: EventCreate,
+    request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
     origin: Annotated[str | None, Header()] = None,
     
 ) -> dict[str, str]:
+    await consume("collect:ip", peer(request), 120, 10)
     website = await db.scalar(
         select(Website).where(Website.public_id == payload.website_public_id)
     )
@@ -31,6 +34,9 @@ async def collect_event(
 
     try:
         source = urlsplit(origin or "")
+        _ = source.port
+        if source.username is not None or source.path or source.query or source.fragment:
+            raise ValueError
         source_host = (source.hostname or "").rstrip(".")
     except ValueError:
         raise HTTPException(status_code=403, detail="Invalid origin") from None
@@ -40,6 +46,7 @@ async def collect_event(
     
     if payload.active_ms is not None and payload.event_name != "page_view":
         raise HTTPException(422, "Active time is only valid for page views")
+    await consume("collect:site", str(website.id), 1500, 10)
     statement = (
         insert(Event).values(
             website_id=website.id,
